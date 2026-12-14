@@ -16,7 +16,7 @@ import java.util.Scanner;
  * @author Alumno Mañana
  */
 public class Servidor {
-    
+
     private Socket socket;
     private ServerSocket serverSocket;
     private DataInputStream bufferDeEntrada = null;
@@ -36,6 +36,7 @@ public class Servidor {
             System.exit(0);
         }
     }
+
     public void flujos() {
         try {
             bufferDeEntrada = new DataInputStream(socket.getInputStream());
@@ -53,12 +54,12 @@ public class Servidor {
                 st = (String) bufferDeEntrada.readUTF();
                 mostrarTexto("\n[Cliente] => " + st);
                 enviar(gestionOpciones(st));
+                enviar("MENU");
             } while (!st.equals(COMANDO_TERMINACION));
         } catch (IOException e) {
             cerrarConexion();
         }
     }
-
 
     public void enviar(String s) {
         try {
@@ -76,7 +77,7 @@ public class Servidor {
     public void escribirDatos() {
         while (true) {
             System.out.print("[Usted] => ");
-            enviar(escaner.nextLine());   
+            enviar(escaner.nextLine());
         }
     }
 
@@ -86,25 +87,47 @@ public class Servidor {
             bufferDeSalida.close();
             socket.close();
         } catch (IOException e) {
-          mostrarTexto("Excepción en cerrarConexion(): " + e.getMessage());
+            mostrarTexto("Excepción en cerrarConexion(): " + e.getMessage());
         } finally {
             mostrarTexto("Conversación finalizada....");
             System.exit(0);
 
         }
     }
-    
-    public String gestionOpciones(String opcion) {
+
+    public String gestionOpciones(String opcion) throws IOException {
         switch (opcion) {
-            case "1" -> {return gestorNotas.mostrarNotaMedia();}
-            case "2" -> {return gestorNotas.mostrarNotas();}
-            case "3" -> {return "no se jej";}
-            case "4" -> {return "todavia no va";}
-            default -> {return "Esa opcion no vale loco";}
+            case "1" -> {
+                return gestorNotas.mostrarNotaMedia();
+            }
+            case "2" -> {
+                return gestorNotas.mostrarNotas();
+            }
+            case "3" -> {
+                enviar("Introduce el nombre del alumno: ");
+                String alumno = bufferDeEntrada.readUTF();
+                return gestorNotas.mostrarNotaAlumno(alumno);
+            }
+            case "4" -> {
+                enviar("Introduce el nombre del alumno:");
+                String nombre = bufferDeEntrada.readUTF();
+                enviar("Introduce la nota:");
+                String notaTexto = bufferDeEntrada.readUTF();
+
+                try {
+                    double nota = Double.parseDouble(notaTexto);
+                    return gestorNotas.guardarAlumno(nombre, nota);
+                } catch (NumberFormatException e) {
+                    return "La nota introducida no es válida";
+                   
+                }
+            }
+            default -> {
+                return "Esa opcion no vale loco";
+            }
         }
+
     }
-    
-    
 
     public void ejecutarConexion(int puerto) {
         Thread hilo = new Thread(new Runnable() {
@@ -123,8 +146,6 @@ public class Servidor {
         });
         hilo.start();
     }
-    
-    
 
     public static void main(String[] args) throws IOException {
         Servidor s = new Servidor();
@@ -132,8 +153,10 @@ public class Servidor {
 
         mostrarTexto("Ingresa el puerto [5050 por defecto]: ");
         String puerto = sc.nextLine();
-        if (puerto.length() <= 0) puerto = "5050";
+        if (puerto.length() <= 0) {
+            puerto = "5050";
+        }
         s.ejecutarConexion(Integer.parseInt(puerto));
-       
+
     }
 }

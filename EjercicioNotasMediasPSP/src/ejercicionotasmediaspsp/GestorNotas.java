@@ -8,7 +8,9 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -17,15 +19,15 @@ import java.util.Map;
  */
 public class GestorNotas {
     private Path archivo;
-    private HashMap<String, Double> notas = new HashMap();
+    private LinkedHashMap<String, Double> notas = new LinkedHashMap();
     
     public GestorNotas() {
         this.archivo = Path.of("notas.txt");
         this.notas = leerArchivo();
     }
     
-    private HashMap leerArchivo() {
-        HashMap mapaNotas = new HashMap();
+    private LinkedHashMap leerArchivo() {
+        LinkedHashMap mapaNotas = new LinkedHashMap();
         
         try (BufferedReader lector = Files.newBufferedReader(archivo)) {
             String linea;
@@ -60,7 +62,7 @@ public class GestorNotas {
             String nombre = entrada.getKey();
             Double nota = entrada.getValue();
             
-            s += "Nombre: " + nombre + " Nota: " + nota;
+            s += "Nombre: " + nombre + " Nota: " + nota + "\n";
         }
         
         return s;
@@ -72,6 +74,28 @@ public class GestorNotas {
         } else {
             return "Ese alumno no existe";
         }
+    }
+    
+    public String guardarAlumno(String nombre, double nota) {
+        if (notas.containsKey(nombre)) {
+            return "Este alumno ya existe";
+        }
+        
+        try {
+            Files.writeString(
+                    archivo,
+                    nombre + " " + nota + "\n",
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
+            
+            notas.put(nombre, nota);
+            
+        } catch (IOException e) {
+            return "Error al guardar el alumno";    
+        }
+        
+        return "";
     }
     
 }

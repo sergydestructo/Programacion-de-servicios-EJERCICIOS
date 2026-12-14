@@ -89,8 +89,13 @@ public class Cliente {
         try {
             do {
                 st = (String) bufferDeEntrada.readUTF();
-                mostrarTexto("\n[Servidor] => " + st + "\n");
-                mostrarMenu();
+                
+                if (st.equals("MENU")) {
+                    mostrarMenu();
+                } else {
+                    mostrarTexto("\n[Servidor] => " + st + "\n");
+                }
+               
             } while (!st.equals(COMANDO_TERMINACION));
         } catch (IOException e) {}
     }

@@ -3,3 +3,6 @@ Iván 8
 Alejandro 9
 Paula 7.5
 Idaira 10
+Manoli 7.1
+Andres 10.0
+Joselito 2.3
